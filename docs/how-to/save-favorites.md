@@ -42,8 +42,7 @@ In the **Favorites** section, each entry shows its name, address and kind
 - **✎** renames the entry.
 - **✕** removes it.
 
-A wireless favorite goes through the adb server directly; you don't need to
-click **Connect to server** first.
+Clicking a wireless favorite connects to the adb server for you.
 
 A wireless device's connect port changes whenever Wireless debugging is
 restarted on the device. If **Connect** fails, remove the entry and save it
