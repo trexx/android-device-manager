@@ -1,58 +1,47 @@
-# Android Device Manager — Documentation
+# Android Device Manager documentation
 
-A static web UI for managing Android devices over ADB, built on the
-[Tango](https://github.com/yume-chan/ya-webadb) library (`ya-webadb`). It connects
-to devices three ways — all producing the same `Adb` instance, so every feature
-works identically:
+Android Device Manager lets you manage Android devices from a web browser: read
+device details, open a shell, move files, manage apps, follow logcat, and
+mirror and control the screen. It connects over USB straight from the browser,
+or over the network through a small proxy you host.
 
-- **USB** — directly from the browser via WebUSB.
-- **Network (daemon)** — to a device's `adbd` over a TCP port (`adb tcpip`),
-  bridged by a small Rust WebSocket-to-TCP proxy.
-- **ADB server** — to a real `adb` server behind the proxy, which handles USB,
-  mDNS discovery, and **Android 11+ wireless pairing** natively (no browser-side
-  crypto).
+The documentation is organised by what you need right now, following the
+[Diátaxis](https://diataxis.fr) approach.
 
-Multiple devices (any mix of transports) can be connected at once, each with its
-own isolated state and panels: **Device Info, Shell, Files, Apps, Logcat, and
-Screen mirror (scrcpy)**.
+## Tutorials — learning by doing
 
-## Components
+New here? Start with a lesson. Each one walks you through a complete, working
+session, and assumes no prior knowledge of ADB.
 
-| Path | What it is |
-|---|---|
-| [`web/`](../web) | Static site — Vite + React + TypeScript. The device manager UI. |
-| [`proxy/`](../proxy) | Rust WebSocket-to-TCP relay (Tokio + tokio-tungstenite) for the network and ADB-server transports. |
+- [Your first session: explore a phone over USB](./tutorials/first-session-usb.md)
+- [Go wireless: manage a phone over Wi-Fi](./tutorials/go-wireless.md)
 
-## Documentation
+## How-to guides — getting a job done
 
-| Doc | Contents |
-|---|---|
-| [architecture.md](./architecture.md) | System design, the three transports, components, multi-device model. |
-| [usage.md](./usage.md) | Running the UI; connecting over USB / network / ADB-server (+ wireless pairing); each feature panel. |
-| [proxy.md](./proxy.md) | The Rust proxy: endpoints, configuration, security model, ADB-server mode. |
-| [deployment.md](./deployment.md) | Building and shipping both components (Docker), TLS, a compose example. |
-| [development.md](./development.md) | Project layout, build/run, conventions and constraints, gotchas. |
+Directions for specific tasks, for when you already know the basics: connecting
+devices in each mode, transferring files, managing apps, reading logs,
+mirroring the screen, and hosting your own instance with Docker, behind TLS, or
+on Kubernetes.
 
-## Quick start (local)
+→ [All how-to guides](./how-to/README.md)
 
-```bash
-# Proxy (network + ADB-server transports)
-cd proxy && cargo build --release
-AUTH_TOKEN=secret ./target/release/adb-ws-proxy        # listens on :8080
+## Reference — looking things up
 
-# Web UI
-cd web && npm install && npm run dev                   # http://localhost:5173
-```
+Exact, complete descriptions to consult while you work: every panel and
+control, browser and device requirements, the proxy's settings, endpoints and
+error codes, the Docker images, and the development setup.
 
-Open the dev server in a Chromium-based browser. For USB, run `adb kill-server`
-first and click **Connect via USB**. For network/ADB-server, see
-[usage.md](./usage.md).
+→ [All reference pages](./reference/README.md)
 
-## Requirements at a glance
+## Explanation — understanding how it works
 
-- **Browser:** Chromium-based (Chrome, Edge). USB (WebUSB) and Screen mirror
-  (WebCodecs) are Chromium-only; the network/ADB-server transports work in any
-  browser but the page should be served over **HTTPS** (or `http://localhost`).
-- **Node** `^20.19 || >=22.12` to build the web UI.
-- **Rust** (stable) to build the proxy; **`adb`** on the proxy host for
-  ADB-server mode.
+Background to read away from the keyboard: how the browser, proxy and device
+fit together, why there are three connection modes, and how trust and security
+are handled.
+
+→ [All explanation pages](./explanation/README.md)
+
+## Contributing
+
+Start with the [development reference](./reference/development.md) and the
+[implementation notes](./explanation/implementation-notes.md).
