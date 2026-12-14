@@ -33,7 +33,9 @@ header form (1) for `/bookmarks`. From release 3.0.0 the UI sends only form 2 on
 WebSocket upgrades, and therefore requires a proxy from release 3.0.0 or later.
 
 If `ALLOWED_ORIGIN` is set, the request's `Origin` header must match one of its
-values.
+values. On `/bookmarks` a request without an `Origin` header passes this check
+(releases after 3.0.2); see
+[Notes on `ALLOWED_ORIGIN`](./proxy-configuration.md#notes-on-allowed_origin).
 
 ## `GET /connect`
 

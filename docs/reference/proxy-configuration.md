@@ -11,17 +11,28 @@ no command-line arguments.
 | `LISTEN_ADDR` | `0.0.0.0:8080` | Address and port to bind. |
 | `ALLOWED_SUBNETS` | `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` | Comma-separated CIDR ranges. `/connect` targets must be IP literals inside one of them. |
 | `MAX_CONNECTIONS` | `20` | Maximum concurrent relays (`/connect` and `/adb-server` combined). `/readyz` returns `503` at this limit. |
-| `ALLOWED_ORIGIN` | _(unset — any origin)_ | Comma-separated origins, e.g. `https://adm.example.com`. If set, the request's `Origin` header must match one of them. Applies to WebSocket upgrades and `/bookmarks`. |
+| `ALLOWED_ORIGIN` | _(unset — any origin)_ | Comma-separated origins, e.g. `https://adm.example.com`. If set, the request's `Origin` header must match one of them. Applies to WebSocket upgrades and `/bookmarks`; see the notes below for a missing header. |
 | `ADB_SERVER_ADDR` | `127.0.0.1:5037` | Target of the `/adb-server` relay. |
 | `START_ADB_SERVER` | `1` | `1`: run `adb start-server` at boot (best effort — a failure only logs a warning) and stop that server on shutdown. `0`: don't; use when `ADB_SERVER_ADDR` points at an external server. |
 | `BOOKMARKS_PATH` | _(unset — disabled)_ | File in which `/bookmarks` stores the favorites list, e.g. `/home/nonroot/.android/bookmarks.json`. The directory must exist and be writable by the proxy's user. When unset, `/bookmarks` returns `404` and the UI hides **Favorites**. |
 
 ## Notes on `ALLOWED_ORIGIN`
 
-A request without an `Origin` header does not match any value and is rejected.
-Browsers omit `Origin` on same-origin `GET` requests, so when the UI and the
-proxy share an origin, `GET /bookmarks` is rejected with `403` while
-`ALLOWED_ORIGIN` is set. WebSocket upgrades always carry `Origin`.
+How a request without an `Origin` header is treated depends on the endpoint:
+
+| Endpoint | No `Origin` header |
+|---|---|
+| `/connect`, `/adb-server` | Rejected with `403`. Browsers always send `Origin` on WebSocket upgrades. |
+| `/bookmarks` | Passes the origin check; the token is still required. |
+
+Browsers omit `Origin` on same-origin `GET` requests, so the `/bookmarks` rule
+is what lets a UI served from the same origin as the proxy load its favorites
+while `ALLOWED_ORIGIN` is set. Every cross-origin request a page can attach the
+token to carries `Origin` and is checked.
+
+Proxy releases up to and including 3.0.2 reject a missing `Origin` on
+`/bookmarks` too: with those, a same-origin UI gets `403` for its favorites
+while `ALLOWED_ORIGIN` is set.
 
 ## Sizing `MAX_CONNECTIONS`
 

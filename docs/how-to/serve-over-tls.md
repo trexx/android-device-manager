@@ -79,14 +79,16 @@ idle limit, or nginx may close quiet connections first.
 
 ## Restricting origins
 
-With **two hostnames**, set `ALLOWED_ORIGIN` on the proxy to the UI's origin:
+Set `ALLOWED_ORIGIN` on the proxy to the origin the UI is served from: the UI's
+hostname with **two hostnames**, or the shared one with **one hostname**:
 
 ```bash
 ALLOWED_ORIGIN=https://adm.example.com
 ```
 
-With **one hostname**, leave `ALLOWED_ORIGIN` unset. Browsers omit the `Origin`
-header on same-origin requests, so the favorites list would be rejected; see the
+With one hostname and a proxy from release 3.0.2 or earlier, leave
+`ALLOWED_ORIGIN` unset instead: those releases reject the favorites request,
+which browsers send without an `Origin` header. See the
 [configuration reference](../reference/proxy-configuration.md#notes-on-allowed_origin).
 
 ## Keep the token out of logs

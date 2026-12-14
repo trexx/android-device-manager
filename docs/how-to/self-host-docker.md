@@ -79,10 +79,11 @@ direct network connections need on secure pages.
    ```
 
    The proxy listens only on `127.0.0.1`, so it is reachable solely through
-   Caddy. Leave `ALLOWED_ORIGIN` unset in this single-origin layout: the
-   browser's same-origin favorites requests carry no `Origin` header, and the
-   proxy would reject them. The `adb-keys` volume keeps the adb server's pairings and the
-   favorites file.
+   Caddy. Leave `ALLOWED_ORIGIN` unset with proxy 3.0.2: that release rejects
+   the browser's same-origin favorites requests, which carry no `Origin`
+   header. With a later release you can add
+   `ALLOWED_ORIGIN: https://${ADM_HOST}`. The `adb-keys` volume keeps the adb
+   server's pairings and the favorites file.
 
 4. Start it:
 

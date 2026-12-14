@@ -11,7 +11,8 @@
 //!
 //! Unlike the WebSocket endpoints these are plain `fetch()` calls from the
 //! UI's origin, so the handler answers CORS preflights; it enforces the same
-//! Origin allowlist and Bearer-token auth as `/connect`. Error responses also
+//! Origin allowlist (see [`origin_ok`] for the one difference) and Bearer-token
+//! auth as `/connect`. Error responses also
 //! carry the CORS headers — without them the browser can't read the status,
 //! and the UI needs 401-vs-404 to tell "bad token" from "feature disabled".
 
@@ -27,6 +28,21 @@ use crate::{
     write_response_full,
 };
 
+/// The `ALLOWED_ORIGIN` check for `/bookmarks`: like the WebSocket endpoints,
+/// except that a request with no `Origin` header passes.
+///
+/// Browsers omit `Origin` on same-origin `GET`s, so with the UI and the proxy
+/// behind one origin (a reverse proxy routing `/bookmarks` to us) a strict
+/// check would 403 the UI's own favorites request. Skipping it is safe: every
+/// cross-origin `fetch()` and every `PUT` carries `Origin` and is still
+/// checked; a cross-site request that can omit it (an `<img>`-style no-cors
+/// `GET`) can't set `Authorization` and still fails the token check; and a
+/// non-browser client can send any `Origin` it likes anyway. WebSocket
+/// handshakes from browsers always carry `Origin`, so those stay strict.
+fn origin_ok(request: &Request, config: &Config) -> bool {
+    !request.headers.contains_key("origin") || origin_allowed(request, config)
+}
+
 /// Largest accepted `PUT /bookmarks` body. Generous: even hundreds of saved
 /// devices stay well under this.
 const MAX_BODY_BYTES: usize = 64 * 1024;
@@ -39,9 +55,8 @@ pub async fn handle(
     config: Arc<Config>,
     request: Request,
 ) -> std::io::Result<()> {
-    // Same Origin policy as the WebSocket endpoints; disallowed origins get a
-    // bare 403 (no CORS headers) and learn nothing more.
-    if !origin_allowed(&request, &config) {
+    // Disallowed origins get a bare 403 (no CORS headers) and learn nothing more.
+    if !origin_ok(&request, &config) {
         return reject(&mut stream, peer, "403 Forbidden", "origin not allowed\n").await;
     }
     let cors = cors_headers(&request);
@@ -261,6 +276,54 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("adb-ws-proxy-tests-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         dir.join(name)
+    }
+
+    fn config(allowed_origins: Option<Vec<String>>) -> Config {
+        Config {
+            listen_addr: "127.0.0.1:0".into(),
+            auth_token: "secret".into(),
+            token_protocol: crate::token_protocol("secret"),
+            allowed_subnets: crate::default_private_subnets(),
+            allowed_origins,
+            max_connections: 1,
+            adb_server_addr: "127.0.0.1:5037".into(),
+            bookmarks_path: None,
+        }
+    }
+
+    fn request(headers: &[(&str, &str)]) -> Request {
+        Request {
+            method: "GET".into(),
+            path: "/bookmarks".into(),
+            query: Default::default(),
+            headers: headers
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn origin_check_lets_requests_without_origin_through() {
+        let strict = config(Some(vec!["https://ui.example".into()]));
+        // Same-origin GET from the UI: browsers send no Origin.
+        assert!(origin_ok(&request(&[]), &strict));
+        // Origins that are sent are still checked against the allowlist.
+        assert!(origin_ok(
+            &request(&[("origin", "https://ui.example")]),
+            &strict
+        ));
+        assert!(!origin_ok(
+            &request(&[("origin", "https://evil.example")]),
+            &strict
+        ));
+        // No allowlist: anything goes, as before.
+        assert!(origin_ok(
+            &request(&[("origin", "https://evil.example")]),
+            &config(None)
+        ));
+        // The WebSocket endpoints' check stays strict about a missing Origin.
+        assert!(!origin_allowed(&request(&[]), &strict));
     }
 
     #[test]
