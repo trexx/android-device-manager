@@ -7,9 +7,13 @@ transports.
 - `web/`   — Vite + React + TypeScript UI.
 - `proxy/` — Rust (Tokio + tokio-tungstenite) relay.
 
-**Full documentation is in [`docs/`](./docs/)** — architecture, usage, the proxy,
-deployment, and `docs/development.md` (project layout, conventions, dependency
-inventory, gotchas). Read it before non-trivial work.
+**Full documentation is in [`docs/`](./docs/)**, organised with Diátaxis into
+`tutorials/`, `how-to/`, `reference/` and `explanation/`. Before non-trivial
+work read `docs/reference/development.md` (commands, project layout,
+conventions, dependency inventory) and `docs/explanation/implementation-notes.md`
+(Tango/Vite/scrcpy gotchas). Keep each doc to one Diátaxis type when editing.
+The GitHub Wiki is generated from `docs/` by `.github/workflows/wiki.yml` —
+never edit the wiki directly; links between docs must be relative `.md` paths.
 
 ## Hard constraints (don't violate without justifying)
 
@@ -23,7 +27,7 @@ inventory, gotchas). Read it before non-trivial work.
 - The proxy is never an open relay: require the token on every upgrade, check
   `/connect` targets against the subnet allowlist, cap concurrency.
 - Add the scrcpy packages to `optimizeDeps.exclude` in `vite.config.ts` (see
-  `docs/development.md` for the full Vite/scrcpy gotchas).
+  `docs/explanation/implementation-notes.md` for the full Vite/scrcpy gotchas).
 
 ## Build
 
@@ -35,4 +39,5 @@ inventory, gotchas). Read it before non-trivial work.
 - WebUSB needs HTTPS (or `http://localhost`) and a Chromium browser; run
   `adb kill-server` before a USB connect.
 - The app speaks only classic plain ADB; Android 11+ wireless pairing goes through
-  ADB-server mode (a real `adb` does the pairing). See `docs/usage.md`.
+  ADB-server mode (a real `adb` does the pairing). See
+  `docs/how-to/pair-wireless-debugging.md`.

@@ -1,165 +1,131 @@
 # Android Device Manager
 
-A web based Android debugging utility. A static web UI for managing Android devices over ADB, built on the
-[Tango](https://github.com/yume-chan/ya-webadb) library. Works over direct USB
-(WebUSB) and over the network via a Rust WebSocket-to-TCP proxy. Manages multiple
-devices at once.
+A web based Android debugging utility. Manage Android devices from your web
+browser — no app to install on the phone, no desktop software required.
 
-See [`docs/`](./docs) for full documentation — [architecture](./docs/architecture.md),
-[usage](./docs/usage.md), the [proxy](./docs/proxy.md),
-[deployment](./docs/deployment.md), and [development](./docs/development.md).
+![Android Device Manager mirroring a phone's screen](docs/images/overview.png)
 
 ## Overview
 
-### Status
+Plug a phone in over USB, or reach it over your network, and you get:
 
-All planned phases are implemented — **Phase 1** (USB + Shell + Device Info),
-**Phase 2** (network transport: Rust proxy + WebSocket), **Phase 3** (File
-Browser), **Phase 4** (App Manager), **Phase 5** (Logcat), and **Phase 6**
-(Screen mirror / scrcpy):
+- **Device info** — model, Android version, battery, storage, and screen
+  resolution at a glance.
+- **Shell** — a full interactive terminal on the device.
+- **Files** — browse, download, upload (drag and drop), and delete.
+- **Apps** — search installed apps, install APKs, disable, force-stop, clear
+  data, and uninstall.
+- **Logcat** — the live system log, colour-coded and filterable.
+- **Screen** — mirror the display and control it with mouse and keyboard.
 
-- USB connection via WebUSB, plus quick reconnect to authorized devices.
-- **Network connection** two ways, both producing the same `Adb` and panels as
-  USB: direct-to-`adbd` (classic `adb tcpip`) and **ADB-server mode**, where a
-  real `adb` server behind the relay does USB, discovery, and **Android 11+
-  wireless pairing** (pair from the UI — no terminal, no browser crypto).
-- Multi-device support from the start — a tab bar of connected devices, each
-  with its own isolated `Adb` instance (any mix of USB and network).
-- Device Info panel — manufacturer, model, Android version/SDK, serial, battery,
-  storage, resolution.
-- Interactive shell terminal (xterm.js).
-- File browser (`adb.sync()`) — browse with breadcrumbs, download, upload
-  (button or drag-and-drop), and delete.
-- App manager (`pm`/`dumpsys`) — list packages (third-party / system / all) with
-  search and details; install/uninstall, enable/disable, force-stop, clear data.
-- Logcat viewer — streamed `logcat -v threadtime`, color-coded levels, level/tag/
-  PID filters, search highlight, pause/clear, auto-scroll, virtualized list.
-- Screen mirror (scrcpy 4.1) — live video decoded to a `<canvas>` via
-  WebCodecs; touch + keyboard input, Back/Home/Recents/Volume/Power, rotate,
-  screenshot, and resolution/bitrate/codec (H.264, H.265, AV1, VP8, VP9)
-  controls. Works over USB or the network.
+Connect several devices at once, over any mix of USB, Wi-Fi, and Android 11+
+**Wireless debugging**. Each gets its own tab, and sessions keep running while
+you switch between them.
 
-> The scrcpy server binary is downloaded at install time by a `postinstall`
-> hook (`fetch-scrcpy-server`) and bundled as a static asset; pushing it to the
-> device needs network access during `npm install`. Screen mirror needs WebCodecs
-> (Chromium 94+).
+<table>
+  <tr>
+    <td><img src="docs/images/files.png" alt="Files panel"></td>
+    <td><img src="docs/images/apps.png" alt="Apps panel"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/logcat.png" alt="Logcat panel"></td>
+    <td><img src="docs/images/shell.png" alt="Shell panel"></td>
+  </tr>
+</table>
 
-### Components
+### Privacy and security
 
-- `web/`   — Static site (Vite + React + TypeScript). The device manager UI.
-- `proxy/` — Rust WebSocket-to-TCP relay (Tokio + tokio-tungstenite) for the
-  network transport.
+Over USB, everything happens in your browser; nothing is sent to a server. The
+key your phone trusts is created in your browser and never leaves it. Network
+access goes only through a proxy you run, which requires a secret token and
+refuses to connect anywhere outside your private network ranges. Read
+[About security](docs/explanation/security.md) for the details.
+
+### Built with
+
+[Tango (ya-webadb)](https://github.com/yume-chan/ya-webadb) for ADB in the
+browser, [scrcpy](https://github.com/Genymobile/scrcpy) for screen mirroring,
+[xterm.js](https://xtermjs.org) for the terminal, and React. The proxy is
+written in Rust.
 
 ## Usage
 
-### Web UI
+### Try it
 
-Requirements: **Node** `^20.19.0 || >=22.12.0`. USB needs a **Chromium-based
-browser** (Chrome, Edge) over **HTTPS or `http://localhost`**; the network path
-works in any browser.
-
-```bash
-cd web
-npm install
-npm run dev        # dev server at http://localhost:5173
-npm run build      # static output in web/dist/
-npm run preview    # serve the production build locally
-npm run typecheck  # type-check without emitting
-npm test           # unit tests (Vitest)
-```
-
-On first connection the device shows an RSA "Allow USB debugging?" prompt —
-accept it. The RSA key is generated in-browser and stored only in IndexedDB; it
-is never sent to any server.
-
-- **USB:** enable USB debugging, run `adb kill-server` first (only one process
-  can claim the device), click *Connect via USB*.
-- **Network:** expose a plain ADB port on the device (`adb tcpip 5555`), run
-  the proxy (below), fill in the proxy URL + token once in the **Proxy**
-  section, then the device IP and port.
-
-### Proxy
-
-The proxy is a stateless byte relay: it validates an auth token, checks the
-target IP against a subnet allowlist, opens a TCP connection to the device's
-`adbd`, and shuffles raw bytes between the WebSocket and TCP. It never parses
-ADB and is never an open relay.
+You need Google Chrome or Microsoft Edge, [Node.js](https://nodejs.org) 22, and
+an Android phone with USB debugging turned on.
 
 ```bash
-cd proxy
-cargo build --release
-AUTH_TOKEN=secret ALLOWED_SUBNETS=192.168.0.0/16,10.0.0.0/8 \
-  ./target/release/adb-ws-proxy
+git clone https://github.com/trexx/android-device-manager.git
+cd android-device-manager/web
+npm install && npm run dev
 ```
 
-The proxy's environment variables are listed under [Configuration](#configuration).
+Open <http://localhost:5173>, plug in the phone, and click **Connect via USB**.
+The [first tutorial](docs/tutorials/first-session-usb.md) walks you through
+this step by step.
 
-Endpoints: `GET /connect?host=<ip>&port=<port>` (direct-to-`adbd` WebSocket
-relay), `GET /adb-server` (relay to the configured `adb` server — see below),
-plus unauthenticated plain-text Kubernetes probes `/healthz` (liveness),
-`/readyz` (readiness), `/startupz` (startup). The token travels as the WebSocket
-subprotocol `adm-token-<hex>` (the UI does this itself; `Authorization: Bearer
-<token>` and `?token=` also work for non-browser clients) — see
-[docs/proxy.md](./docs/proxy.md#authentication).
+### Host it yourself
 
-**TLS:** terminate it in front (e.g. Caddy auto-HTTPS) and point the UI at
-`wss://`. TLS is intentionally kept out of the binary.
+[How to self-host with Docker Compose](docs/how-to/self-host-docker.md) sets up
+the web UI and the proxy behind HTTPS in a few minutes, using the published
+images (see [Releases](#releases)).
 
-```bash
-# Docker
-cd proxy
-docker build -t adb-ws-proxy .
-docker run -p 8080:8080 -e AUTH_TOKEN=secret adb-ws-proxy
-```
+### Documentation
 
-#### ADB server mode (`/adb-server`)
+The documentation lives in [`docs/`](docs/README.md) and is also published as the
+[wiki](https://github.com/trexx/android-device-manager/wiki).
 
-For Android 11+ **Wireless debugging** (pairing) — and to let a real `adb` do USB
-and mDNS discovery — run an `adb` server on the proxy host and use the UI's **ADB
-server** section instead of the direct device fields:
-
-```bash
-adb start-server                       # listens on 127.0.0.1:5037
-AUTH_TOKEN=secret ./target/release/adb-ws-proxy   # ADB_SERVER_ADDR defaults to 127.0.0.1:5037
-```
-
-In the UI: enter the relay URL + token, **Connect to server**, then *Pair / connect
-a device* — enter the device's IP, pairing port, and 6-digit code (from
-Developer options → Wireless debugging → *Pair device with pairing code*), then
-**Connect** with the device's connect port. The device appears in the list;
-**Connect** it to open the panels. The browser does no crypto — the `adb` server
-performs SPAKE2/TLS — and the device trusts the `adb` server's key, not the
-browser.
-
-> **Security:** unlike `/connect` (one allowlisted device), the `/adb-server`
-> endpoint exposes the **whole adb server** — a token holder can control every
-> device it manages. The relay only ever targets the fixed `ADB_SERVER_ADDR`;
-> keep the token secret, serve over `wss://`, and treat the adb-server host as a
-> trusted control point. Subnet/origin allowlists don't apply to this endpoint.
+- **[Tutorials](docs/tutorials/README.md)** — start here if you're new.
+- **[How-to guides](docs/how-to/README.md)** — connect devices, manage apps,
+  deploy.
+- **[Reference](docs/reference/README.md)** — panels, requirements, proxy
+  settings and API.
+- **[Explanation](docs/explanation/README.md)** — architecture, connection
+  modes, security.
 
 ## Configuration
 
-The proxy is configured through environment variables:
+The web UI has no server-side configuration; the proxy URL and token are entered
+in the browser. The proxy is configured through environment variables:
 
-| Variable | Default | Notes |
+| Variable | Default | Description |
 |---|---|---|
-| `LISTEN_ADDR` | `0.0.0.0:8080` | Address to bind. |
-| `AUTH_TOKEN` | _(required)_ | Refuses to start if unset/empty. |
-| `ALLOWED_SUBNETS` | `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` | Comma-separated CIDRs. Targets must be IP literals inside one of these. |
-| `MAX_CONNECTIONS` | `20` | Concurrent relay cap (`/readyz` reports 503 at capacity). Server mode opens one connection per ADB socket, so size accordingly. |
-| `ALLOWED_ORIGIN` | _(unset = any)_ | Comma-separated origins; if set, the WebSocket `Origin` must match. |
-| `ADB_SERVER_ADDR` | `127.0.0.1:5037` | Target for the `/adb-server` endpoint (the local `adb` server). |
-| `BOOKMARKS_PATH` | _(unset = disabled)_ | File where `/bookmarks` persists the UI's saved devices, so favorites roam across browsers. |
-| `START_ADB_SERVER` | `1` | Run `adb start-server` at boot for ADB-server mode; set `0` when `ADB_SERVER_ADDR` points at an external server. |
+| `AUTH_TOKEN` | _(required)_ | Shared secret for every endpoint except the health probes. |
+| `LISTEN_ADDR` | `0.0.0.0:8080` | Address and port to bind. |
+| `ALLOWED_SUBNETS` | `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` | Networks that direct connections may reach. |
+| `MAX_CONNECTIONS` | `20` | Concurrent relay limit. |
+| `ALLOWED_ORIGIN` | _(any)_ | Web origins allowed to use the proxy. |
+| `ADB_SERVER_ADDR` | `127.0.0.1:5037` | `adb` server used by ADB-server mode. |
+| `START_ADB_SERVER` | `1` | Start that `adb` server at boot; `0` for an external one. |
+| `BOOKMARKS_PATH` | _(disabled)_ | File for storing favorites, shared by every browser. |
+
+Details and caveats are in the
+[proxy configuration reference](docs/reference/proxy-configuration.md).
 
 ## Development
 
-The web UI's dev server, build, type-check and test commands are listed under [Web UI](#web-ui), and building the proxy under [Proxy](#proxy). See [docs/development.md](./docs/development.md) for more.
+Build commands, project layout, conventions and dependencies are in the
+[development reference](docs/reference/development.md); read the
+[implementation notes](docs/explanation/implementation-notes.md) before changing
+transports or the Screen panel.
 
 ### CI
 
-On pushes to `main` and on pull requests, `.github/workflows/ci.yml` runs `npm ci`, `npm run typecheck`, `npm test` and `npm run build` in `web/` on Node 26 (`npm ci` downloads the scrcpy server, so it needs network access), and `cargo fmt --check`, `cargo clippy` (warnings are errors), `cargo test` and `cargo build --release` in `proxy/`.
+On pushes to `main` and on pull requests, `.github/workflows/ci.yml` runs
+`npm ci`, `npm run typecheck`, `npm test` and `npm run build` in `web/` on
+Node 26 (`npm ci` downloads the scrcpy server, so it needs network access), and
+`cargo fmt --check`, `cargo clippy` (warnings are errors), `cargo test` and
+`cargo build --release` in `proxy/`. `.github/workflows/container-check.yml`
+lints both Dockerfiles with hadolint and builds the images without pushing
+them. `.github/workflows/wiki.yml` publishes `docs/` to the wiki when it changes
+on `main`.
 
 ## Releases
 
-Pushing a version tag (`*.*.*`) runs `.github/workflows/build.yml`, which builds two images and pushes them to ghcr.io, tagged with the version and `latest`: `ghcr.io/trexx/android-device-manager-web` from `web/` and `ghcr.io/trexx/android-device-manager-proxy` from `proxy/`.
+Pushing a version tag (`*.*.*`) runs `.github/workflows/build.yml`, which builds
+two images and pushes them to ghcr.io, tagged with the version and `latest`:
+`ghcr.io/trexx/android-device-manager-web` from `web/` and
+`ghcr.io/trexx/android-device-manager-proxy` (with `adb` built in for wireless
+pairing) from `proxy/`. See the [Docker images
+reference](docs/reference/docker-images.md) for how to run them.
