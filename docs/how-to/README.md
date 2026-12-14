@@ -32,3 +32,7 @@ Hosting the UI and the proxy yourself.
 - [Put the app behind TLS](./serve-over-tls.md)
 - [Deploy on Kubernetes](./deploy-kubernetes.md)
 - [Run from source](./run-from-source.md)
+
+## Contributing
+
+- [Update the documentation screenshots](./update-screenshots.md)
