@@ -24,12 +24,16 @@ RUN touch src/main.rs && cargo build --release
 # out below.
 FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS adb-fetch
 
-# Pinned platform-tools release (adb 37.0.1 as of 2026-08 — informational;
-# the SHA256 below is what's actually verified). Google doesn't publish
-# stable per-version download URLs (only "-latest" is documented/supported),
-# so we pin by checksum instead: the build fails if Google ever serves
-# different bytes than what was last vetted, forcing a deliberate bump.
-# To bump: download https://dl.google.com/android/repository/platform-tools-latest-linux.zip,
+# Pinned platform-tools release. Both ARGs matter: the version picks the
+# per-version archive (the same `platform-tools_r<version>-linux.zip` URLs that
+# `sdkmanager` reads from Google's repository manifest,
+# https://dl.google.com/android/repository/repository2-3.xml), and the SHA256
+# is verified against what was downloaded, so the build fails if Google ever
+# serves different bytes than what was last vetted. We don't use the
+# "-latest" URL: its bytes change with every Google release, which broke the
+# build on each new release instead of only on a deliberate bump.
+# To bump: pick a version from the manifest above, download
+# https://dl.google.com/android/repository/platform-tools_r<version>-linux.zip,
 # run `sha256sum` on it, update both ARGs below, and confirm the new
 # `adb --version`. No Renovate tracking — see .github/renovate.json's scrcpy
 # entry for why (no datasource exists for platform-tools releases).
@@ -46,7 +50,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates unzip \
     && curl -fsSL -o /tmp/platform-tools.zip \
-       https://dl.google.com/android/repository/platform-tools-latest-linux.zip \
+       "https://dl.google.com/android/repository/platform-tools_r${PLATFORM_TOOLS_VERSION}-linux.zip" \
     && echo "${PLATFORM_TOOLS_SHA256}  /tmp/platform-tools.zip" | sha256sum -c - \
     && unzip -p /tmp/platform-tools.zip platform-tools/adb > /usr/local/bin/adb \
     && chmod +x /usr/local/bin/adb \

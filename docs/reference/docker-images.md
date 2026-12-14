@@ -39,8 +39,10 @@ Recommended `docker run` options:
 A bind-mounted directory must be writable by uid 65532; a named volume is
 initialised with the right owner.
 
-Build argument: `PLATFORM_TOOLS_SHA256` — checksum of the platform-tools archive
-to bundle. The Dockerfile comment above that `ARG` describes how to compute it.
+Build arguments: `PLATFORM_TOOLS_VERSION` — the platform-tools release to
+bundle — and `PLATFORM_TOOLS_SHA256` — the checksum of that release's Linux
+archive. Change them together; the Dockerfile comment above the `ARG`s
+describes how to compute the checksum.
 
 ## `android-device-manager-web`
 
