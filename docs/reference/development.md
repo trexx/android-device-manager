@@ -37,6 +37,9 @@ Requires stable Rust.
 - **Web:** `npm ci`, `npm run typecheck`, `npm test`, `npm run build`.
 - **Proxy:** format check, clippy, tests, release build.
 
+`.github/workflows/container-check.yml` runs on the same events: it lints both
+Dockerfiles with hadolint and builds both images without pushing them.
+
 `.github/workflows/build.yml` builds and publishes both Docker images when a
 `*.*.*` tag is pushed.
 
