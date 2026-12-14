@@ -1,7 +1,7 @@
 # Go wireless: manage a phone over Wi-Fi
 
 In this tutorial we will start the proxy, pair a phone with it using Android's
-**Wireless debugging**, and open the phone's panels without any cable.
+**Wireless debugging**, and open the phone's panels over Wi-Fi.
 
 It takes about 15 minutes.
 
@@ -92,7 +92,7 @@ A tab for the phone opens, exactly as it did over USB, with **Device Info**
 showing. Unlike last time, the phone didn't ask you to allow anything: it
 already trusts the adb server from the pairing.
 
-## Step 5 — Use it without a cable
+## Step 5 — Use it over Wi-Fi
 
 Try the panels again — they work just as they did over USB. Open **Screen** and
 click **Start**: the phone's screen appears, now streamed over Wi-Fi.

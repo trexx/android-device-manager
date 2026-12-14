@@ -1,8 +1,8 @@
 # Tutorials
 
 Tutorials are lessons. Each one takes you, step by step, through doing
-something real with Android Device Manager, from start to finish. You don't need
-to know anything about ADB to begin — just follow along.
+something real with Android Device Manager, from start to finish, and is
+written for someone new to ADB.
 
 Take them in order:
 

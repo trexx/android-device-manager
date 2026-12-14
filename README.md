@@ -1,7 +1,7 @@
 # Android Device Manager
 
 A web based Android debugging utility. Manage Android devices from your web
-browser — no app to install on the phone, no desktop software required.
+browser.
 
 ![Android Device Manager mirroring a phone's screen](docs/images/overview.png)
 
@@ -35,10 +35,10 @@ you switch between them.
 
 ### Privacy and security
 
-Over USB, everything happens in your browser; nothing is sent to a server. The
-key your phone trusts is created in your browser and never leaves it. Network
-access goes only through a proxy you run, which requires a secret token and
-refuses to connect anywhere outside your private network ranges. Read
+Over USB, everything happens in your browser. The key your phone trusts is
+created in your browser and never leaves it. Network access goes only through a
+proxy you run, which requires a secret token and refuses to connect anywhere
+outside your private network ranges. Read
 [About security](docs/explanation/security.md) for the details.
 
 ### Built with
@@ -86,8 +86,8 @@ The documentation lives in [`docs/`](docs/README.md) and is also published as th
 
 ## Configuration
 
-The web UI has no server-side configuration; the proxy URL and token are entered
-in the browser. The proxy is configured through environment variables:
+The proxy URL and token are entered in the browser. The proxy is configured
+through environment variables:
 
 | Variable | Default | Description |
 |---|---|---|

@@ -155,7 +155,7 @@ filtered the live log, and operated the phone from its mirrored screen.
 
 Where to go next:
 
-- To manage a phone without a cable, continue with
+- To manage a phone over Wi-Fi, continue with
   [Go wireless](./go-wireless.md).
 - For specific jobs, such as installing an APK, see the
   [how-to guides](../how-to/README.md).

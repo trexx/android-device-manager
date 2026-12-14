@@ -7,9 +7,9 @@ choosing between them.
 
 ## USB: the simplest path
 
-A cable and a Chromium browser are all USB needs. The page uses WebUSB to claim
-the phone's ADB interface and talks to it directly — no proxy, no installed
-software. It is the most private option too: nothing leaves your computer.
+USB needs a cable and a Chromium browser. The page uses WebUSB to claim the
+phone's ADB interface and talks to it directly. It is also the most private
+option, because the traffic stays between the browser and the phone.
 
 Its limits come from the browser and the cable. WebUSB exists only in
 Chromium-based browsers, only on secure pages (HTTPS or `http://localhost`),

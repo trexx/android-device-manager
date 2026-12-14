@@ -11,7 +11,7 @@ The documentation is organised by what you need right now, following the
 ## Tutorials — learning by doing
 
 New here? Start with a lesson. Each one walks you through a complete, working
-session, and assumes no prior knowledge of ADB.
+session, and is written for someone new to ADB.
 
 - [Your first session: explore a phone over USB](./tutorials/first-session-usb.md)
 - [Go wireless: manage a phone over Wi-Fi](./tutorials/go-wireless.md)

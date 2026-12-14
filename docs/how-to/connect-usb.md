@@ -1,7 +1,7 @@
 # How to connect a device over USB
 
 This guide shows you how to connect an Android device to Android Device Manager
-with a cable, straight from the browser. No proxy is involved.
+with a cable, straight from the browser.
 
 ## Before you begin
 
