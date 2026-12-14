@@ -81,6 +81,8 @@ proxy/
 ├── src/bookmarks.rs            # /bookmarks endpoint
 └── Dockerfile                  # build, adb fetch, distroless runtime
 docs/                           # this documentation
+tools/
+└── screenshots/                # fake device + capture script for docs/images
 ```
 
 ## Conventions
