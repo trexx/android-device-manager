@@ -40,6 +40,10 @@ Requires stable Rust.
 `.github/workflows/build.yml` builds and publishes both Docker images when a
 `*.*.*` tag is pushed.
 
+`.github/workflows/wiki.yml` regenerates the GitHub Wiki from `docs/` (via
+`.github/scripts/docs-to-wiki.mjs`) on pushes to `main` that touch `docs/`, and
+on manual dispatch. The wiki is overwritten each time; edit `docs/` instead.
+
 ## Project layout
 
 ```

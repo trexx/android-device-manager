@@ -60,6 +60,9 @@ both behind HTTPS in a few minutes.
 
 ## Documentation
 
+The documentation lives in [`docs/`](docs/README.md) and is also published as the
+[wiki](https://github.com/trexx/android-device-manager/wiki).
+
 - **[Tutorials](docs/tutorials/README.md)** — start here if you're new.
 - **[How-to guides](docs/how-to/README.md)** — connect devices, manage apps,
   deploy.

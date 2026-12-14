@@ -12,6 +12,8 @@ transports.
 work read `docs/reference/development.md` (commands, project layout,
 conventions, dependency inventory) and `docs/explanation/implementation-notes.md`
 (Tango/Vite/scrcpy gotchas). Keep each doc to one Diátaxis type when editing.
+The GitHub Wiki is generated from `docs/` by `.github/workflows/wiki.yml` —
+never edit the wiki directly; links between docs must be relative `.md` paths.
 
 ## Hard constraints (don't violate without justifying)
 

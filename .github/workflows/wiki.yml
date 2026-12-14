@@ -1,0 +1,56 @@
+name: 'Wiki'
+
+# Publishes docs/ to the GitHub Wiki. docs/ is the source of truth; the wiki
+# is regenerated wholesale on every run, so edits made in the wiki are lost.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/scripts/docs-to-wiki.mjs'
+      - '.github/workflows/wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write  # the wiki repository is written with the job token
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish docs to the wiki
+    runs-on: ubuntu-latest
+    steps:
+      - uses: trexx/actions/.github/actions/checkout@main
+
+      - name: Check out the wiki
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          if ! git clone --depth 1 \
+              "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki; then
+            echo "::error::Wiki repository not found. Create any page in the wiki once (this initialises its repository), then re-run this workflow."
+            exit 1
+          fi
+
+      - name: Generate pages
+        run: |
+          find wiki -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          node .github/scripts/docs-to-wiki.mjs docs wiki \
+            "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/raw/${GITHUB_SHA}"
+
+      - name: Publish
+        working-directory: wiki
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Wiki is already up to date."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Sync from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
+          git push
